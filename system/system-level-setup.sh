@@ -21,9 +21,10 @@ echo "Ubuntu System Level Setup Starting..."
 echo "========================================="
 
 declare -A COMPONENT_RESULTS
-COMPONENT_IDS=(system-update zsh htop codecs automatic-updates developer-fonts gtk-themes gnome-tweaks oh-my-zsh)
+COMPONENT_IDS=(system-update build-essential zsh htop codecs automatic-updates developer-fonts gtk-themes gnome-tweaks oh-my-zsh)
 declare -A COMPONENT_LABELS=(
     [system-update]="System packages updated"
+    [build-essential]="Build tools (build-essential)"
     [zsh]="ZSH shell"
     [htop]="htop system monitor"
     [codecs]="Multimedia codecs"
@@ -61,6 +62,11 @@ else
     record_component_result system-update false
     echo "⚠️  System package update or upgrade failed."
 fi
+echo ""
+
+# Install build tools
+echo "🛠️  Installing build-essential..."
+install_system_package build-essential "Build tools" build-essential
 echo ""
 
 # Install ZSH

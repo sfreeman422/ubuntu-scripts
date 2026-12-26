@@ -149,18 +149,19 @@ echo "✅ Node.js LTS installed successfully"
 record_tool_result nvm-node true
 echo ""
 
-# Install uv
-echo "🐍 Installing uv Python package manager..."
+# Install uv and Python
+echo "🐍 Installing uv Python package manager and Python..."
 uv_installer=""
 if uv_installer="$(mktemp)" \
   && curl -fsSL https://astral.sh/uv/install.sh -o "$uv_installer" \
   && sh "$uv_installer" \
-  && [[ -x "$HOME/.local/bin/uv" ]]; then
+  && [[ -x "$HOME/.local/bin/uv" ]] \
+  && "$HOME/.local/bin/uv" python install; then
   record_tool_result uv true
-  echo "✅ uv installed successfully"
+  echo "✅ uv and Python installed successfully"
 else
   record_tool_result uv false
-  echo "⚠️  uv installation failed. You can install it manually from https://docs.astral.sh/uv/"
+  echo "⚠️  uv or Python installation failed. You can install uv manually from https://docs.astral.sh/uv/"
 fi
 if [[ -n "$uv_installer" ]]; then
   rm -f "$uv_installer"
