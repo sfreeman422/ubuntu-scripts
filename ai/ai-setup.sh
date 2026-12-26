@@ -1,7 +1,8 @@
 #!/bin/bash
 
-# Local AI setup: Ollama provides the runtime, model management, and API.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+setup_ollama() (
 echo "🦙 Setting up Ollama for local models..."
 
 if command -v ollama >/dev/null 2>&1; then
@@ -55,3 +56,9 @@ done
 
 echo "❌ Ollama is not responding on localhost:11434."
 exit 1
+)
+
+result=0
+setup_ollama || result=1
+"$SCRIPT_DIR/install-llama-cli.sh" || result=1
+exit "$result"

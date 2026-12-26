@@ -214,6 +214,10 @@ check_url "Redis apt repo (${UBUNTU_CODENAME_VALUE})" "https://packages.redis.io
 check_url "Docker apt repo (${UBUNTU_CODENAME_VALUE})" "https://download.docker.com/linux/ubuntu/dists/${UBUNTU_CODENAME_VALUE}/Release"
 check_url "uv installer" "https://astral.sh/uv/install.sh"
 check_optional_url "Ollama installer" "https://ollama.com/install.sh"
+case "$(uname -m)" in
+    x86_64) check_optional_url "llama.cpp CLI download" "https://github.com/ggml-org/llama.cpp/releases/download/b13722/llama-b13722-bin-ubuntu-vulkan-x64.tar.gz" ;;
+    aarch64|arm64) check_optional_url "llama.cpp CLI download" "https://github.com/ggml-org/llama.cpp/releases/download/b13722/llama-b13722-bin-ubuntu-vulkan-arm64.tar.gz" ;;
+esac
 check_optional_url "Slack latest .deb" "https://downloads.slack-edge.com/desktop-releases/linux/x64/slack-desktop-latest-amd64.deb"
 check_url "WineHQ source (${WINEHQ_CODENAME})" "https://dl.winehq.org/wine-builds/ubuntu/dists/${WINEHQ_CODENAME}/winehq-${WINEHQ_CODENAME}.sources"
 check_url "Steam download" "https://repo.steampowered.com/steam/archive/precise/steam_latest.deb"

@@ -50,32 +50,39 @@ cat > "$test_dir/noop" <<'EOF'
 #!/bin/sh
 exit 0
 EOF
-chmod +x "$test_dir/curl" "$test_dir/sudo" "$test_dir/noop" "$test_dir/ollama-stub"
+cat > "$test_dir/llama-cli" <<'EOF'
+#!/bin/sh
+echo llama >> "$TEST_FIXTURE/llama-log"
+[ "$TEST_MODE" != llama-fail ]
+EOF
+chmod +x "$test_dir/curl" "$test_dir/sudo" "$test_dir/noop" "$test_dir/ollama-stub" "$test_dir/llama-cli"
 
 run_case() {
     local mode="$1" expected="$2" fixture="$test_dir/$1"
     mkdir -p "$fixture/bin"
-    for tool in sh mktemp rm cp chmod touch ln; do
+    for tool in sh mktemp rm cp chmod touch ln dirname; do
         ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
     done
     ln -s "$test_dir/curl" "$fixture/bin/curl"
     ln -s "$test_dir/sudo" "$fixture/bin/sudo"
     ln -s "$test_dir/noop" "$fixture/bin/systemctl"
     ln -s "$test_dir/noop" "$fixture/bin/sleep"
+    ln -s "$test_dir/llama-cli" "$fixture/bin/llama-cli"
+    mkdir -p "$fixture/home"
     case "$mode" in
         prereq-install|prereq-fail|existing-no-zstd) ;;
         *) ln -s "$test_dir/noop" "$fixture/bin/zstd" ;;
     esac
 
     case "$mode" in
-        existing-ready|existing-no-zstd|start-ready|service-fail|unresponsive)
+        existing-ready|existing-no-zstd|llama-fail|start-ready|service-fail|unresponsive)
             cp "$test_dir/ollama-stub" "$fixture/bin/ollama"
             ;;
     esac
-    [[ "$mode" != existing-ready && "$mode" != existing-no-zstd ]] || touch "$fixture/ready"
+    [[ "$mode" != existing-ready && "$mode" != existing-no-zstd && "$mode" != llama-fail ]] || touch "$fixture/ready"
 
     if TEST_ROOT="$test_dir" TEST_FIXTURE="$fixture" TEST_MODE="$mode" \
-        TMPDIR="$fixture" PATH="$fixture/bin" /bin/bash "$script" >"$fixture/output" 2>&1; then
+        HOME="$fixture/home" TMPDIR="$fixture" PATH="$fixture/bin" /bin/bash "$script" >"$fixture/output" 2>&1; then
         result=success
     else
         result=failure
@@ -85,9 +92,10 @@ run_case() {
         echo "$mode: expected $expected, got $result" >&2
         exit 1
     fi
+    [[ -f "$fixture/llama-log" ]]
 
     case "$mode" in
-        existing-ready|existing-no-zstd) [[ ! -e "$fixture/log" ]] ;;
+        existing-ready|existing-no-zstd|llama-fail) [[ ! -e "$fixture/log" ]] ;;
         install-ready) grep -Fxq download "$fixture/log" ;;
         prereq-install) grep -Fxq install-zstd "$fixture/log" && grep -Fxq download "$fixture/log" ;;
         prereq-fail) grep -Fxq install-zstd "$fixture/log" && ! grep -Fxq download "$fixture/log" ;;
@@ -106,6 +114,7 @@ run_case existing-no-zstd success
 run_case install-ready success
 run_case prereq-install success
 run_case prereq-fail failure
+run_case llama-fail failure
 run_case start-ready success
 run_case download-fail failure
 run_case installer-fail failure

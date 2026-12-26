@@ -6,7 +6,7 @@ This repository provides a guided, script-driven setup for:
 
 - System packages and baseline configuration
 - Development tooling (GitHub CLI, Herdr, Node/NVM, uv, CMake, PostgreSQL, Redis, Docker, VS Code, etc.)
-- Local AI models with Ollama
+- Local AI models with Ollama and llama.cpp
 - ZSH + Powerlevel10k theme setup
 - Essential desktop applications
 - Gaming tooling (Wine + Lutris)
@@ -27,6 +27,7 @@ The scripts are Ubuntu + GNOME focused and may not behave correctly on other dis
 - `system/system-level-setup.sh` - Core system setup
 - `dev/dev-setup.sh` - Developer tooling installation
 - `ai/ai-setup.sh` - Standalone local AI setup
+- `ai/install-llama-cli.sh` - Standalone llama.cpp CLI installer
 - `dev/zsh-theme.sh` - Nerd Fonts + Powerlevel10k setup
 - `app/app-setup.sh` - Desktop app installs
 - `scripts/gaming/gaming.sh` - Wine and Lutris setup
@@ -97,7 +98,7 @@ Some app installs are best-effort with fallbacks:
 - Discord: apt first, then snap fallback
 - Slack: direct .deb first, then snap fallback
 - Herdr: official user-level installer (`~/.local/bin/herdr`)
-- Local AI: Ollama setup is best-effort; a failure is reported without stopping the rest of setup.
+- Local AI: Ollama and llama.cpp CLI setup is best-effort; failures are reported without stopping the rest of setup.
 
 If optional app endpoints are temporarily unavailable, core setup can still proceed.
 
@@ -109,7 +110,7 @@ Run the AI setup by itself, or let `main.sh` run it as an optional step:
 ./ai/ai-setup.sh
 ```
 
-[Ollama](https://docs.ollama.com/linux) provides model downloads, a CLI and a local API without requiring separate llama.cpp, vLLM or CUDA Toolkit installs. It uses [supported GPUs](https://docs.ollama.com/gpu) when compatible drivers are available and can fall back to CPU. The script reuses an existing Ollama installation, verifies its local service, and does not download a model. A fresh install adds `zstd` via apt if needed; Ollama's installer may install missing GPU drivers.
+[Ollama](https://docs.ollama.com/linux) provides model downloads, a CLI and a local API without requiring separate vLLM or CUDA Toolkit installs. It uses [supported GPUs](https://docs.ollama.com/gpu) when compatible drivers are available and can fall back to CPU. The script reuses an existing Ollama installation, verifies its local service, and does not download a model. A fresh install adds `zstd` via apt if needed; Ollama's installer may install missing GPU drivers.
 
 To try [Qwen 3.5 4B](https://ollama.com/library/qwen3.5:4b), a relatively small local model (about 4 GB downloaded on first use):
 
@@ -119,7 +120,9 @@ ollama run qwen3.5:4b
 
 Use `ollama list` to see downloaded models and `ollama ps` while a model is running to see CPU/GPU usage. Performance and memory requirements depend on the model and context size. Ollama's API normally listens on `localhost:11434`; if you have set `OLLAMA_HOST`, check that it points to your local instance.
 
-Herdr remains part of development setup: it manages coding-agent sessions and complements Ollama rather than replacing it. The setup no longer installs LM Studio, vLLM, the standalone llama.cpp CLI, or the CUDA Toolkit. It does not uninstall existing programs or models. LM Studio remains an alternative if you prefer a graphical interface; vLLM is more appropriate for high-throughput serving.
+The setup also installs the standalone [llama.cpp CLI](https://github.com/ggml-org/llama.cpp) in `~/.local/bin`, using the checksum-verified `b13722` Vulkan build on x86-64 or ARM64. Vulkan allows supported GPUs to be used without the CUDA Toolkit. Ensure `~/.local/bin` is on your PATH, then run `llama-cli --list-devices` or `llama-cli -m /path/to/model.gguf`. It does not automatically download models; its model files and cache are separate from Ollama's.
+
+Herdr remains part of development setup: it manages coding-agent sessions and complements Ollama rather than replacing it. The setup no longer installs LM Studio, vLLM, or the CUDA Toolkit. It does not uninstall existing programs or models. LM Studio remains an alternative if you prefer a graphical interface; vLLM is more appropriate for high-throughput serving.
 
 ## Useful Commands
 
@@ -195,6 +198,7 @@ Check these endpoints in dry-run output and update if they change:
 - Zoom .deb
 - ProtonMail Bridge .deb
 - Ollama installer
+- llama.cpp CLI download
 - Herdr installer
 - Lutris release .deb
 
@@ -218,6 +222,7 @@ Run shell syntax checks:
 - `bash -n system/system-level-setup.sh`
 - `bash -n dev/dev-setup.sh`
 - `bash -n ai/ai-setup.sh`
+- `bash -n ai/install-llama-cli.sh`
 - `bash -n dev/zsh-theme.sh`
 - `bash -n app/app-setup.sh`
 - `bash -n scripts/gaming/gaming.sh`
@@ -232,6 +237,7 @@ Run the isolated AI installer tests:
 
 ```bash
 bash ai/test-ai-setup.sh
+bash ai/test-llama-cli.sh
 ```
 
 Then run:
