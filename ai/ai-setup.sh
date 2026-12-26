@@ -12,9 +12,18 @@ else
         exit 1
     fi
 
+    if ! command -v zstd >/dev/null 2>&1; then
+        echo "Installing zstd, required by the Ollama installer..."
+        if ! sudo apt-get update || ! sudo apt-get install -y zstd || ! command -v zstd >/dev/null 2>&1; then
+            echo "❌ Could not install zstd."
+            exit 1
+        fi
+    fi
+
     installer="$(mktemp)" || exit 1
     trap 'rm -f -- "$installer"' EXIT
 
+    echo "The official Ollama installer may install GPU drivers if they are missing."
     if ! curl -fsSL https://ollama.com/install.sh -o "$installer" || ! sh "$installer"; then
         echo "❌ Ollama installation failed. See https://docs.ollama.com/linux"
         exit 1

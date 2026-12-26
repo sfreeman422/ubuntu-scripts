@@ -28,10 +28,22 @@ EOF
 
 cat > "$test_dir/sudo" <<'EOF'
 #!/bin/sh
-echo start >> "$TEST_FIXTURE/log"
-[ "$*" = "systemctl start ollama" ] || exit 1
-[ "$TEST_MODE" != service-fail ] || exit 1
-[ "$TEST_MODE" = unresponsive ] || touch "$TEST_FIXTURE/ready"
+case "$*" in
+    "apt-get update")
+        echo apt-update >> "$TEST_FIXTURE/log"
+        ;;
+    "apt-get install -y zstd")
+        echo install-zstd >> "$TEST_FIXTURE/log"
+        [ "$TEST_MODE" != prereq-fail ] || exit 1
+        ln -s "$TEST_ROOT/noop" "$TEST_FIXTURE/bin/zstd"
+        ;;
+    "systemctl start ollama")
+        echo start >> "$TEST_FIXTURE/log"
+        [ "$TEST_MODE" != service-fail ] || exit 1
+        [ "$TEST_MODE" = unresponsive ] || touch "$TEST_FIXTURE/ready"
+        ;;
+    *) exit 1 ;;
+esac
 EOF
 
 cat > "$test_dir/noop" <<'EOF'
@@ -43,20 +55,24 @@ chmod +x "$test_dir/curl" "$test_dir/sudo" "$test_dir/noop" "$test_dir/ollama-st
 run_case() {
     local mode="$1" expected="$2" fixture="$test_dir/$1"
     mkdir -p "$fixture/bin"
-    for tool in sh mktemp rm cp chmod touch; do
+    for tool in sh mktemp rm cp chmod touch ln; do
         ln -s "$(command -v "$tool")" "$fixture/bin/$tool"
     done
     ln -s "$test_dir/curl" "$fixture/bin/curl"
     ln -s "$test_dir/sudo" "$fixture/bin/sudo"
     ln -s "$test_dir/noop" "$fixture/bin/systemctl"
     ln -s "$test_dir/noop" "$fixture/bin/sleep"
+    case "$mode" in
+        prereq-install|prereq-fail|existing-no-zstd) ;;
+        *) ln -s "$test_dir/noop" "$fixture/bin/zstd" ;;
+    esac
 
     case "$mode" in
-        existing-ready|start-ready|service-fail|unresponsive)
+        existing-ready|existing-no-zstd|start-ready|service-fail|unresponsive)
             cp "$test_dir/ollama-stub" "$fixture/bin/ollama"
             ;;
     esac
-    [[ "$mode" != existing-ready ]] || touch "$fixture/ready"
+    [[ "$mode" != existing-ready && "$mode" != existing-no-zstd ]] || touch "$fixture/ready"
 
     if TEST_ROOT="$test_dir" TEST_FIXTURE="$fixture" TEST_MODE="$mode" \
         TMPDIR="$fixture" PATH="$fixture/bin" /bin/bash "$script" >"$fixture/output" 2>&1; then
@@ -71,8 +87,10 @@ run_case() {
     fi
 
     case "$mode" in
-        existing-ready) [[ ! -e "$fixture/log" ]] ;;
+        existing-ready|existing-no-zstd) [[ ! -e "$fixture/log" ]] ;;
         install-ready) grep -Fxq download "$fixture/log" ;;
+        prereq-install) grep -Fxq install-zstd "$fixture/log" && grep -Fxq download "$fixture/log" ;;
+        prereq-fail) grep -Fxq install-zstd "$fixture/log" && ! grep -Fxq download "$fixture/log" ;;
         start-ready) grep -Fxq start "$fixture/log" ;;
         download-fail|installer-fail) grep -Fxq download "$fixture/log" ;;
         service-fail|unresponsive) grep -Fxq start "$fixture/log" ;;
@@ -84,7 +102,10 @@ run_case() {
 }
 
 run_case existing-ready success
+run_case existing-no-zstd success
 run_case install-ready success
+run_case prereq-install success
+run_case prereq-fail failure
 run_case start-ready success
 run_case download-fail failure
 run_case installer-fail failure
