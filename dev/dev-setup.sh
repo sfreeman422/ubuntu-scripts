@@ -14,7 +14,7 @@ fi
 UBUNTU_CODENAME_VALUE="$(get_ubuntu_codename 2>/dev/null || echo "unknown")"
 
 declare -A TOOL_RESULTS
-TOOL_IDS=(curl git github-cli herdr nvm-node uv cmake ollama postgresql dbeaver redis vscode docker insomnia aws-cli)
+TOOL_IDS=(curl git github-cli herdr nvm-node uv cmake postgresql dbeaver redis vscode docker insomnia aws-cli)
 declare -A TOOL_LABELS=(
   [curl]="curl|HTTP client"
   [git]="Git|Version control"
@@ -23,7 +23,6 @@ declare -A TOOL_LABELS=(
   [nvm-node]="NVM + Node.js LTS|JavaScript runtime"
   [uv]="uv|Python package and project manager"
   [cmake]="CMake|Build system"
-  [ollama]="Ollama|Local AI model runtime"
   [postgresql]="PostgreSQL|Database server"
   [dbeaver]="DBeaver|Database client"
   [redis]="Redis|In-memory database"
@@ -171,24 +170,6 @@ echo ""
 # Install CMake
 echo "🛠️  Installing CMake..."
 install_apt_tool cmake "CMake" cmake
-echo ""
-
-# Install Ollama
-echo "🦙 Installing Ollama local AI model runtime..."
-ollama_installer=""
-if ollama_installer="$(mktemp)" \
-  && curl -fsSL https://ollama.com/install.sh -o "$ollama_installer" \
-  && sh "$ollama_installer" \
-  && command -v ollama >/dev/null 2>&1; then
-  record_tool_result ollama true
-  echo "✅ Ollama installed successfully"
-else
-  record_tool_result ollama false
-  echo "⚠️  Ollama installation failed. You can install it manually from https://ollama.com/download"
-fi
-if [[ -n "$ollama_installer" ]]; then
-  rm -f "$ollama_installer"
-fi
 echo ""
 
 # Install postgres
