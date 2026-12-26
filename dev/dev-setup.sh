@@ -14,16 +14,14 @@ fi
 UBUNTU_CODENAME_VALUE="$(get_ubuntu_codename 2>/dev/null || echo "unknown")"
 
 declare -A TOOL_RESULTS
-TOOL_IDS=(curl git github-cli herdr nvm-node uv cmake ollama postgresql dbeaver redis vscode docker insomnia aws-cli)
+TOOL_IDS=(curl git github-cli nvm-node uv cmake postgresql dbeaver redis vscode docker insomnia aws-cli)
 declare -A TOOL_LABELS=(
   [curl]="curl|HTTP client"
   [git]="Git|Version control"
   [github-cli]="GitHub CLI|GitHub integration"
-  [herdr]="Herdr|Coding agent runtime"
   [nvm-node]="NVM + Node.js LTS|JavaScript runtime"
   [uv]="uv|Python package and project manager"
   [cmake]="CMake|Build system"
-  [ollama]="Ollama|Local AI model runtime"
   [postgresql]="PostgreSQL|Database server"
   [dbeaver]="DBeaver|Database client"
   [redis]="Redis|In-memory database"
@@ -97,25 +95,6 @@ record_tool_result github-cli true
 echo "✅ GitHub CLI installed successfully"
 echo ""
 
-# Install Herdr
-echo "🐑 Installing Herdr coding agent runtime..."
-herdr_install_dir="${HERDR_INSTALL_DIR:-$HOME/.local/bin}"
-herdr_installer=""
-if herdr_installer="$(mktemp)" \
-  && curl -fsSL https://herdr.dev/install.sh -o "$herdr_installer" \
-  && HERDR_INSTALL_DIR="$herdr_install_dir" sh "$herdr_installer" \
-  && [[ -x "$herdr_install_dir/herdr" ]]; then
-  record_tool_result herdr true
-  echo "✅ Herdr installed successfully"
-else
-  record_tool_result herdr false
-  echo "⚠️  Herdr installation failed. You can install it manually from https://herdr.dev/docs/install/"
-fi
-if [[ -n "$herdr_installer" ]]; then
-  rm -f "$herdr_installer"
-fi
-echo ""
-
 # Install NVM
 echo "📦 Installing Node Version Manager (NVM)..."
 if ! wget -qO- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash; then
@@ -171,24 +150,6 @@ echo ""
 # Install CMake
 echo "🛠️  Installing CMake..."
 install_apt_tool cmake "CMake" cmake
-echo ""
-
-# Install Ollama
-echo "🦙 Installing Ollama local AI model runtime..."
-ollama_installer=""
-if ollama_installer="$(mktemp)" \
-  && curl -fsSL https://ollama.com/install.sh -o "$ollama_installer" \
-  && sh "$ollama_installer" \
-  && command -v ollama >/dev/null 2>&1; then
-  record_tool_result ollama true
-  echo "✅ Ollama installed successfully"
-else
-  record_tool_result ollama false
-  echo "⚠️  Ollama installation failed. You can install it manually from https://ollama.com/download"
-fi
-if [[ -n "$ollama_installer" ]]; then
-  rm -f "$ollama_installer"
-fi
 echo ""
 
 # Install postgres
@@ -338,7 +299,6 @@ echo ""
 echo "💡 Next steps:"
 echo "   - Restart terminal to use NVM/Node.js"
 echo "   - Run 'gh auth login' to authenticate GitHub CLI"
-echo "   - Ensure \$HOME/.local/bin is in PATH, then run 'herdr' to get started"
 echo "   - Add your user to docker group: sudo usermod -aG docker $USER"
 echo "   - Restart to apply docker group changes"
 echo ""

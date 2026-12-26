@@ -5,7 +5,7 @@
 # Date: $(date +"%Y-%m-%d")
 
 declare -A APP_RESULTS
-APP_IDS=(spotify chromium discord slack steam protonmail-bridge zoom lm-studio)
+APP_IDS=(spotify chromium discord slack steam protonmail-bridge zoom)
 declare -A APP_LABELS=(
 	[spotify]="Spotify|Music streaming"
 	[chromium]="Chromium|Web browser"
@@ -14,7 +14,6 @@ declare -A APP_LABELS=(
 	[steam]="Steam|Gaming platform"
 	[protonmail-bridge]="ProtonMail Bridge|Email client bridge"
 	[zoom]="Zoom|Video conferencing"
-	[lm-studio]="LM Studio|Local AI models"
 )
 
 record_app_result() {
@@ -146,17 +145,6 @@ else
 fi
 echo ""
 
-# Install LM Studio
-echo "🤖 Installing LM Studio..."
-if curl -fsSL https://lmstudio.ai/install.sh | bash; then
-	record_app_result lm-studio true
-	echo "✅ LM Studio installed successfully"
-else
-	record_app_result lm-studio false
-	echo "⚠️  LM Studio installation failed. You can install it manually from https://lmstudio.ai/download"
-fi
-echo ""
-
 echo "========================================="
 echo "🎉 Application Setup Complete!"
 echo "========================================="
@@ -175,5 +163,4 @@ echo "💡 Quick tips:"
 echo "   - Launch apps from the applications menu"
 echo "   - Steam may require additional setup on first run"
 echo "   - ProtonMail Bridge needs login configuration"
-echo "   - LM Studio may need a shell restart before the lmstudio command is available"
 echo ""

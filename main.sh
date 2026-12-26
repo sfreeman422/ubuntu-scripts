@@ -185,6 +185,7 @@ echo ""
 echo "This script will set up your Ubuntu system with:"
 echo "   • System packages and configuration"
 echo "   • Development tools and environment"
+echo "   • Local AI models with Ollama"
 echo "   • ZSH with modern theme"
 echo "   • Essential applications"
 echo "   • Gaming environment (Wine & Lutris)"
@@ -200,31 +201,32 @@ echo ""
 read -p "Press Enter to continue..."
 echo ""
 
-run_step "🔧 STEP 1/8: System Level Setup" "./system/system-level-setup.sh"
-run_step "💻 STEP 2/8: Development Tools Setup" "./dev/dev-setup.sh"
-run_step "🎨 STEP 3/8: ZSH Theme & Fonts Setup" "./dev/zsh-theme.sh"
-run_step "📱 STEP 4/8: Application Setup" "./app/app-setup.sh"
-run_step "🎮 STEP 5/8: Gaming Environment Setup" "./scripts/gaming/gaming.sh"
-run_step "🎨 STEP 6/8: Theme Automation Setup" "./scripts/theme-automation/theme-automation-setup.sh"
+run_step "🔧 STEP 1/9: System Level Setup" "./system/system-level-setup.sh"
+run_step "💻 STEP 2/9: Development Tools Setup" "./dev/dev-setup.sh"
+run_step "🦙 STEP 3/9: Local AI Setup" "./ai/ai-setup.sh" "true"
+run_step "🎨 STEP 4/9: ZSH Theme & Fonts Setup" "./dev/zsh-theme.sh"
+run_step "📱 STEP 5/9: Application Setup" "./app/app-setup.sh"
+run_step "🎮 STEP 6/9: Gaming Environment Setup" "./scripts/gaming/gaming.sh"
+run_step "🎨 STEP 7/9: Theme Automation Setup" "./scripts/theme-automation/theme-automation-setup.sh"
 
 # Backup setup
 BACKUP_RAN=false
-echo "💾 STEP 7/8: Backup Automation Setup"
+echo "💾 STEP 8/9: Backup Automation Setup"
 echo "---------------------------------------------"
 echo "⚠️  This will set up automated daily backups at 2:00 AM"
 echo "   (You'll be prompted for backup destination)"
 read -p "Do you want to proceed with backup automation setup? (y/N): " -n 1 -r
 echo
 if [[ $REPLY =~ ^[Yy]$ ]]; then
-    run_step "💾 STEP 7/8: Backup Automation Setup" "./scripts/backup/backup-setup.sh" "true"
+    run_step "💾 STEP 8/9: Backup Automation Setup" "./scripts/backup/backup-setup.sh" "true"
     BACKUP_RAN=true
 else
     echo "⏭️  Skipping backup automation setup"
-    record_step_result "💾 STEP 7/8: Backup Automation Setup" "skipped"
+    record_step_result "💾 STEP 8/9: Backup Automation Setup" "skipped"
 fi
 echo ""
 
-run_step "🗂️  STEP 8/8: Downloads Cleanup Setup" "./scripts/downloads-cleanup/downloads-cleanup-setup.sh"
+run_step "🗂️  STEP 9/9: Downloads Cleanup Setup" "./scripts/downloads-cleanup/downloads-cleanup-setup.sh"
 
 print_setup_summary
 
