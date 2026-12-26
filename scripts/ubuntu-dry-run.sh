@@ -212,6 +212,8 @@ check_url "GitHub CLI apt repo" "https://cli.github.com/packages/dists/stable/Re
 check_optional_url "Herdr installer" "https://herdr.dev/install.sh"
 check_url "Redis apt repo (${UBUNTU_CODENAME_VALUE})" "https://packages.redis.io/deb/dists/${UBUNTU_CODENAME_VALUE}/Release"
 check_url "Docker apt repo (${UBUNTU_CODENAME_VALUE})" "https://download.docker.com/linux/ubuntu/dists/${UBUNTU_CODENAME_VALUE}/Release"
+check_url "uv installer" "https://astral.sh/uv/install.sh"
+check_url "Ollama installer" "https://ollama.com/install.sh"
 check_optional_url "Slack latest .deb" "https://downloads.slack-edge.com/desktop-releases/linux/x64/slack-desktop-latest-amd64.deb"
 check_url "WineHQ source (${WINEHQ_CODENAME})" "https://dl.winehq.org/wine-builds/ubuntu/dists/${WINEHQ_CODENAME}/winehq-${WINEHQ_CODENAME}.sources"
 check_url "Steam download" "https://repo.steampowered.com/steam/archive/precise/steam_latest.deb"
@@ -230,6 +232,7 @@ check_apt_package fonts-firacode
 check_apt_package fonts-powerline
 check_apt_package gnome-tweaks
 check_apt_package postgresql
+check_apt_package cmake
 check_apt_package redis
 check_apt_package chromium-browser
 check_discord_availability

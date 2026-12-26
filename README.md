@@ -5,7 +5,7 @@ Automated first-time Ubuntu desktop setup for a GNOME-based environment.
 This repository provides a guided, script-driven setup for:
 
 - System packages and baseline configuration
-- Development tooling (GitHub CLI, Herdr, Node/NVM, PostgreSQL, Redis, Docker, VS Code, etc.)
+- Development tooling (GitHub CLI, Herdr, Node/NVM, uv, CMake, Ollama, PostgreSQL, Redis, Docker, VS Code, etc.)
 - ZSH + Powerlevel10k theme setup
 - Essential desktop applications
 - Gaming tooling (Wine + Lutris)
